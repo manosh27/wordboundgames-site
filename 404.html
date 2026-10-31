@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found | Wordbound Games</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0f1c">
+<script>
+  /* GitHub Pages serves this page for any missing path, at any depth. Work out the site root
+     (the custom domain, or /wordboundgames-site/ on github.io) so links and styles resolve. */
+  (function () {
+    var p = location.pathname, m = p.match(/^\/wordboundgames-site\//);
+    var base = document.createElement("base");
+    base.href = location.origin + (m ? m[0] : "/");
+    document.head.appendChild(base);
+  })();
+</script>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="Wordbound Games home">
+      <img src="favicon.png" alt="" width="64" height="64">
+      <span>Wordbound Games</span>
+    </a>
+  </div>
+</header>
+<main id="main" class="container notfound">
+  <div>
+    <p class="eyebrow">Error 404</p>
+    <h1 style="font-size:clamp(2rem,1.4rem + 3vw,3rem)">This page has been erased</h1>
+    <div class="ornament" style="margin-inline:auto" aria-hidden="true"><span></span></div>
+    <p class="lede" style="max-width:32rem;margin-inline:auto">Every word it held is gone, or perhaps it was never written. The rest of the book is still here.</p>
+    <p style="margin-top:28px"><a class="btn btn-gold" href="index.html">Back to The Last Lexicon</a></p>
+    <p class="small muted" style="margin-top:22px"><a href="support.html">Support</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="press.html">Press kit</a></p>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="container"><p class="legal">&copy; 2026 Adaptive Digital Studio LLC</p></div>
+</footer>
+</body>
+</html>
