@@ -1,0 +1,25 @@
+{
+  // Saves "Get notified" signups from wordboundgames.com into D1.
+  // The site itself stays on GitHub Pages; this Worker only answers POST /notify.
+  "name": "wordbound-notify",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "api.wordboundgames.com", "custom_domain": true }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wordbound-notify",
+      "database_id": "e141c8a7-c543-4284-9b16-84fe8fc43fd3"
+    }
+  ],
+  // At most 5 signups per minute from one IP address.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "4401", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://wordboundgames.com,https://www.wordboundgames.com"
+  }
+}

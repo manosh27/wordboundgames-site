@@ -12,7 +12,9 @@ window.WORDBOUND_SITE = {
     play: "https://play.google.com/store/apps/details?id=com.wordboundgames.thelastlexicon",
     appStore: "" /* TODO: App Store URL once Apple assigns the app ID, e.g. https://apps.apple.com/app/id0000000000 */
   },
-  notify: "mailto:support@wordboundgames.com?subject=Notify%20me%20when%20The%20Last%20Lexicon%20launches"
+  notify: "mailto:support@wordboundgames.com?subject=Notify%20me%20when%20The%20Last%20Lexicon%20launches",
+  /* "Get notified" form posts here (notify-worker/, saved in Cloudflare D1) */
+  notifyEndpoint: "https://api.wordboundgames.com/notify"
 };
 
 (function () {
@@ -60,6 +62,90 @@ window.WORDBOUND_SITE = {
   Array.prototype.forEach.call(document.querySelectorAll("[data-notify]"), function (el) {
     el.setAttribute("href", cfg.notify);
   });
+
+  /* "Get notified": name + email modal; the mailto link stays as the fallback */
+  var dialog = document.getElementById("notify-dialog");
+  if (dialog && typeof dialog.showModal === "function" && window.fetch) {
+    var form = document.getElementById("notify-form");
+    var errorEl = document.getElementById("notify-error");
+    var nameInput = document.getElementById("notify-name");
+    var emailInput = document.getElementById("notify-email");
+    var trapInput = document.getElementById("notify-website");
+    var submitBtn = form.querySelector("button[type=submit]");
+    var formView = dialog.querySelector(".notify-form-view");
+    var doneView = dialog.querySelector(".notify-done-view");
+    var opener = null;
+
+    var showError = function (msg) {
+      errorEl.textContent = msg;
+    };
+    var openDialog = function (e) {
+      e.preventDefault();
+      opener = e.currentTarget;
+      formView.hidden = false;
+      doneView.hidden = true;
+      showError("");
+      dialog.showModal();
+      nameInput.focus();
+    };
+    Array.prototype.forEach.call(document.querySelectorAll("[data-notify]"), function (el) {
+      el.addEventListener("click", openDialog);
+    });
+    Array.prototype.forEach.call(dialog.querySelectorAll("[data-close-dialog]"), function (btn) {
+      btn.addEventListener("click", function () { dialog.close(); });
+    });
+    /* click on the dimmed backdrop closes it */
+    dialog.addEventListener("click", function (e) {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", function () {
+      if (opener) opener.focus();
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = nameInput.value.trim();
+      var email = emailInput.value.trim();
+      if (!name) { showError("Please enter your name."); nameInput.focus(); return; }
+      if (!email || !emailInput.checkValidity()) { showError("Please enter a valid email address."); emailInput.focus(); return; }
+      showError("");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending…";
+      fetch(cfg.notifyEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name, email: email, website: trapInput.value })
+      })
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (body) {
+            if (res.ok && body.ok) return;
+            var msg = {
+              invalid_email: "Please enter a valid email address.",
+              invalid_name: "Please enter your name.",
+              rate_limited: "Too many tries. Please wait a minute and try again."
+            }[body.error];
+            var err = new Error(body.error || "http_" + res.status);
+            err.userMessage = msg;
+            throw err;
+          });
+        })
+        .then(function () {
+          document.getElementById("notify-done-text").textContent =
+            "Thanks, " + name + ". We'll email " + email + " the day The Last Lexicon launches.";
+          formView.hidden = true;
+          doneView.hidden = false;
+          form.reset();
+          document.getElementById("notify-done-title").focus();
+        })
+        .catch(function (err) {
+          showError(err.userMessage || "Something went wrong. Please try again, or email support@wordboundgames.com.");
+        })
+        .then(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Notify me";
+        });
+    });
+  }
 
   /* mobile nav */
   var toggle = document.querySelector(".nav-toggle");

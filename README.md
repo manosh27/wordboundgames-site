@@ -28,6 +28,29 @@ Set `live: true` and each store with a URL becomes a real link; a store with an 
 keeps saying "Coming soon". Fill in `appStore` once Apple assigns the app ID. (The press-kit
 "Release date" row is plain text: update it by hand on launch day.)
 
+## "Get notified" signups
+
+Every "Get notified" button opens a name + email modal (`#notify-dialog` in `index.html`,
+script in `assets/js/site.js`). It posts to a small Cloudflare Worker, `notify-worker/`,
+served at `https://api.wordboundgames.com/notify`, which saves each signup in the D1
+database `wordbound-notify` (table `signups`; schema in `notify-worker/schema.sql`).
+Signing up twice with the same email keeps one row. There's a honeypot field and a
+5-per-minute-per-IP limit. Without JavaScript the buttons fall back to the old `mailto:` link.
+
+```sh
+cd notify-worker
+wrangler deploy                                   # after editing src/index.js
+wrangler d1 execute wordbound-notify --remote --command "SELECT COUNT(*) FROM signups"
+wrangler d1 execute wordbound-notify --remote --json \
+  --command "SELECT name, email, created_at FROM signups WHERE notified_at IS NULL ORDER BY id" > signups.json
+wrangler d1 execute wordbound-notify --remote \
+  --command "UPDATE signups SET notified_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE notified_at IS NULL"
+wrangler d1 execute wordbound-notify --remote --command "DELETE FROM signups WHERE email = 'someone@example.com'"
+```
+
+Don't commit exported lists. The privacy policy (`privacy.html#launch-list`) promises the
+list is used only for The Last Lexicon news and that every email says how to stop getting them.
+
 ## Rebuilding assets
 
 Images, fonts and trailers are generated from the game repository (read-only):

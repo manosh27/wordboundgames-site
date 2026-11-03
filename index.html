@@ -437,7 +437,7 @@
         </details>
         <details>
           <summary>When does it launch?</summary>
-          <div><p>Soon. We'll post the store links here the day it's out. Want a heads-up? <a href="mailto:support@wordboundgames.com?subject=Notify%20me%20when%20The%20Last%20Lexicon%20launches" data-notify>Email us</a> and we'll let you know.</p></div>
+          <div><p>Soon. We'll post the store links here the day it's out. Want a heads-up? <a href="mailto:support@wordboundgames.com?subject=Notify%20me%20when%20The%20Last%20Lexicon%20launches" data-notify>Leave your email</a> and we'll let you know.</p></div>
         </details>
       </div>
     </div>
@@ -462,7 +462,7 @@
       <p><a class="btn btn-gold" href="mailto:support@wordboundgames.com?subject=Notify%20me%20when%20The%20Last%20Lexicon%20launches" data-notify>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
         Get notified</a></p>
-      <p class="small muted">Opens your email app. No mailing list, no tracking: we'll write back when it's out.</p>
+      <p class="small muted">We'll email you the day it launches. No spam, no tracking.</p>
     </div>
   </section>
 
@@ -478,6 +478,36 @@
   </section>
 
 </main>
+
+<dialog class="notify-dialog" id="notify-dialog" aria-labelledby="notify-title">
+  <button type="button" class="dialog-close" data-close-dialog aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
+  <div class="notify-form-view">
+    <p class="eyebrow">The Last Lexicon</p>
+    <h2 id="notify-title">Get notified</h2>
+    <p class="notify-intro">Leave your name and email and we'll write the day it launches on the App Store and Google Play.</p>
+    <form id="notify-form" novalidate>
+      <label for="notify-name">Name</label>
+      <input id="notify-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+      <label for="notify-email">Email</label>
+      <input id="notify-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+      <div class="hp" aria-hidden="true">
+        <label for="notify-website">Website</label>
+        <input id="notify-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <p class="form-error" id="notify-error" role="alert"></p>
+      <button class="btn btn-gold" type="submit">Notify me</button>
+    </form>
+    <p class="small muted notify-fine">No spam, no tracking, never shared. Ask us to remove you anytime. <a href="privacy.html#launch-list">Privacy policy</a></p>
+  </div>
+  <div class="notify-done-view" hidden>
+    <div class="ornament" aria-hidden="true"><span></span></div>
+    <h2 id="notify-done-title" tabindex="-1">You're on the list</h2>
+    <p id="notify-done-text">We'll email you the day The Last Lexicon launches.</p>
+    <button type="button" class="btn btn-ghost" data-close-dialog>Done</button>
+  </div>
+</dialog>
 
 <footer class="site-footer">
   <div class="container footer-grid">

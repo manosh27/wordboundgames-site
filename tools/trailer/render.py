@@ -438,6 +438,51 @@ def voice_len(key):
     return v[3] - v[2]
 
 
+def cue_windows(spec):
+    """(key, start, end) for every voice line; shared by the .vtt and the burned-in subtitles."""
+    cues = sorted(spec["cues"], key=lambda c: c[1])
+    out = []
+    for n, (key, st) in enumerate(cues):
+        end = st + voice_len(key) + 0.25
+        if n + 1 < len(cues):
+            end = min(end, cues[n + 1][1] - 0.05)
+        out.append((key, st, end))
+    return out
+
+
+def subtitle_img(text, W, max_w):
+    """One burned-in subtitle: EB Garamond on a soft dark halo, in as few balanced lines as fit max_w.
+    Sized to stay readable when the 16:9 video plays at phone width."""
+    f = font(int(W * 0.034), family="EBGaramond", weight=500)
+    tmp = ImageDraw.Draw(Image.new("L", (4, 4)))
+    words = text.split()
+    width = lambda ws: tmp.textlength(" ".join(ws), font=f)
+
+    def best(ws, n):
+        # split ws into n lines minimising the widest line (n <= 3, lines are short)
+        if n == 1:
+            return [ws], width(ws)
+        top = None
+        for i in range(1, len(ws) - n + 2):
+            rest, rw = best(ws[i:], n - 1)
+            w = max(width(ws[:i]), rw)
+            if top is None or w < top[1]:
+                top = ([ws[:i]] + rest, w)
+        return top
+    for n in range(1, 4):
+        lines, w = best(words, min(n, len(words)))
+        if w <= max_w:
+            break
+    ims = [trim(tracked(" ".join(l), f, PARCH + (255,), 0.0)) for l in lines]
+    gap = int(f.size * 0.22)
+    block = Image.new("RGBA", (max(i.width for i in ims), sum(i.height for i in ims) + gap * (len(ims) - 1)), (0, 0, 0, 0))
+    y = 0
+    for im in ims:
+        block.alpha_composite(im, ((block.width - im.width) // 2, y))
+        y += im.height + gap
+    return shadowed(block, radius=16, strength=1.0, pad=36)
+
+
 # --------------------------------------------------------------------------------------
 # timelines
 
@@ -473,7 +518,7 @@ def build_wide():
     def a_extra(fr, tl):
         al = ramp(tl, 0.9, 1.7) * (1 - ramp(tl, 4.0, 4.8))
         if al > 0:
-            paste_sub(fr, pres, W / 2 - pres.width / 2, H * 0.78, al)
+            paste_sub(fr, pres, W / 2 - pres.width / 2, H * 0.08, al)
     shots.append(Shot(0.0, 8.4, bg_shot(RES / "Opening010/panorama.png", (0.40, 0.5, 1.0), (0.60, 0.46, 1.16), 8.4, extra=a_extra), fade=1.2))
     cues.append(("a05", 1.3))
 
@@ -561,6 +606,7 @@ def build_wide():
             paste_sub(fr, longer, gx + 360 - longer.width / 2, H * 0.75, a)
         return fr
     shots.append(Shot(30.2, 38.6, g_draw))
+    sub_zones = [(30.2, 38.6, W * 0.555 + 360, W * 0.40)]  # gx + 360, as in g_draw
     cues += [("q04b", 31.2), ("n06", 34.4)]
 
     # H — card: ten realms
@@ -589,7 +635,7 @@ def build_wide():
                 fr = kb(src, W, H, k * 0.7 + 0.15, (0.5 - 0.03 * dirn, 0.40, 1.22), (0.5 + 0.03 * dirn, 0.38, 1.32)).convert("RGBA")
                 fr.alpha_composite(vig)
                 a = ramp(tl, 0.15, 0.4) * (1 - ramp(tl, d - rx, d - rx * 0.4))
-                paste_sub(fr, cap, 96 - 30, H - 170, a)
+                paste_sub(fr, cap, 96 - 30, 64 - 30, a)
                 return fr
             return draw
         shots.append(Shot(s0, s0 + rdur + rx, mk(), fade=rx))
@@ -667,7 +713,7 @@ def build_wide():
     music = dict(menu=(0.0, 28.0), battle=(27.6, ost + 4.5), stinger=ost + 0.15)
     sfx = [("sfx_book.wav", 27.25, -6), ("sfx_valid_submit.wav", 33.9, -10), ("sfx_paper_flutter.wav", kst + 0.2, -12)]
     return dict(name="the-last-lexicon-trailer", W=W, H=H, shots=shots, cues=cues, total=total, music=music, sfx=sfx,
-                poster_t=ost + 3.4, vbr="2300k", vmax="4000k")
+                poster_t=ost + 3.4, vbr="2300k", vmax="4000k", subtitles=True, sub_zones=sub_zones)
 
 
 def build_vertical():
@@ -895,8 +941,18 @@ def render_frame(spec, t):
         if s.fob > 0:
             a *= 1 - ramp(tl, (s.end - s.start) - s.fob, (s.end - s.start))
         out = fr if a >= 0.999 and s is active[0] else Image.blend(out, fr, a)
-    if t < 0.0001 or not active:
-        pass
+    if spec.get("subtitles"):
+        if "_subs" not in spec:
+            # a shot can move its subtitles out of the way: sub_zones = [(t0, t1, centre_x, max_width)]
+            def zone(t0):
+                return next(((cx, mw) for a, b, cx, mw in spec.get("sub_zones", ()) if a <= t0 < b), (W / 2, W * 0.80))
+            spec["_subs"] = [(st, end, zone(st)[0], subtitle_img(VOICE[key][5], W, zone(st)[1])) for key, st, end in cue_windows(spec)]
+        for st, end, cx, im in spec["_subs"]:
+            a = ramp(t, st - 0.08, st + 0.12) * (1 - ramp(t, end - 0.12, end + 0.08))
+            if a > 0:
+                out = out.convert("RGBA")
+                paste_sub(out, im, cx - im.width / 2, H - im.height - H * 0.02, a)
+                out = out.convert("RGB")
     return out
 
 
@@ -1008,12 +1064,8 @@ def write_vtt(spec):
         h, rem = divmod(x, 3600)
         m, sec = divmod(rem, 60)
         return f"{int(h):02d}:{int(m):02d}:{sec:06.3f}"
-    cues = sorted(spec["cues"], key=lambda c: c[1])
     lines = ["WEBVTT", ""]
-    for n, (key, st) in enumerate(cues):
-        end = st + voice_len(key) + 0.25
-        if n + 1 < len(cues):
-            end = min(end, cues[n + 1][1] - 0.05)
+    for n, (key, st, end) in enumerate(cue_windows(spec)):
         who = VOICE[key][4].title()
         lines += [str(n + 1), f"{ts(st)} --> {ts(end)}", f"<v {who}>{who}: {VOICE[key][5]}", ""]
     (OUTDIR / f"{spec['name']}.vtt").write_text("\n".join(lines))

@@ -1,3 +1,6 @@
 .DS_Store
 __pycache__/
 tools/trailer/build/
+.wrangler/
+notify-worker/node_modules/
+signups*.json
