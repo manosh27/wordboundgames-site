@@ -7,12 +7,12 @@
                      a store with an empty URL keeps saying "Coming soon".
    ====================================================================== */
 window.WORDBOUND_SITE = {
-  live: false,
+  live: true,
   stores: {
-    play: "https://play.google.com/store/apps/details?id=com.wordboundgames.thelastlexicon",
+    play: "https://play.google.com/store/apps/details?id=com.wordboundgames.lastlexicon",
     appStore: "" /* TODO: App Store URL once Apple assigns the app ID, e.g. https://apps.apple.com/app/id0000000000 */
   },
-  notify: "mailto:support@wordboundgames.com?subject=Notify%20me%20when%20The%20Last%20Lexicon%20launches",
+  notify: "mailto:support@wordboundgames.com?subject=Notify%20me%20when%20The%20Last%20Lexicon%20comes%20to%20iPhone",
   /* "Get notified" form posts here (notify-worker/, saved in Cloudflare D1) */
   notifyEndpoint: "https://api.wordboundgames.com/notify"
 };
