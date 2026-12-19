@@ -21,21 +21,20 @@ no third-party requests: fonts (Cinzel and EB Garamond, SIL OFL) are self-hosted
 Store buttons read one config object at the top of `assets/js/site.js`:
 
 ```js
-window.WORDBOUND_SITE = { live: false, stores: { play: "https://play.google.com/...", appStore: "" }, ... }
+window.WORDBOUND_SITE = { live: true, stores: { play: "https://play.google.com/...", appStore: "https://apps.apple.com/..." } }
 ```
 
 Set `live: true` and each store with a URL becomes a real link; a store with an empty URL
-keeps saying "Coming soon". Fill in `appStore` once Apple assigns the app ID. (The press-kit
-"Release date" row is plain text: update it by hand on launch day.)
+keeps saying "Coming soon". Both stores are live (Google Play 2026-12-05, App Store 2026-12-19).
 
 ## "Get notified" signups
 
-Every "Get notified" button opens a name + email modal (`#notify-dialog` in `index.html`,
-script in `assets/js/site.js`). It posts to a small Cloudflare Worker, `notify-worker/`,
-served at `https://api.wordboundgames.com/notify`, which saves each signup in the D1
+The "Get notified" form was removed from the site on the App Store launch (last in commit 96f2f00).
+It posted to a small Cloudflare Worker, `notify-worker/`,
+served at `https://api.wordboundgames.com/notify`, which saved each signup in the D1
 database `wordbound-notify` (table `signups`; schema in `notify-worker/schema.sql`).
 Signing up twice with the same email keeps one row. There's a honeypot field and a
-5-per-minute-per-IP limit. Without JavaScript the buttons fall back to the old `mailto:` link.
+5-per-minute-per-IP limit.
 
 ```sh
 cd notify-worker
