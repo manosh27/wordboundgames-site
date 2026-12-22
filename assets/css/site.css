@@ -843,6 +843,26 @@ a.store-btn:hover { background: rgba(232, 179, 60, 0.12); color: #fff; }
   padding-block: 64px;
 }
 
+/* ---------- phones: "Get the game" bar ---------- */
+
+.get-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40; /* under the header and its menu */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+  background: var(--ink);
+  border-top: 1px solid var(--line);
+}
+.get-bar[hidden] { display: none; }
+.get-bar strong { display: block; font-family: var(--display); color: var(--parch); font-size: 0.95rem; }
+.get-bar small { color: var(--muted); }
+.get-bar .btn { flex: none; }
+@media (min-width: 700px) { .get-bar { display: none; } }
+
 /* ---------- motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {

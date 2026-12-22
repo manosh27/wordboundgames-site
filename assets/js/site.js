@@ -56,6 +56,26 @@ window.WORDBOUND_SITE = {
         (pending.length ? ". Coming soon to " + pending.map(name).join(" and ") + "." : "");
     }
   }
+  /* phones: keep a button for their own store in reach below the hero */
+  var bar = document.getElementById("get-bar");
+  var heroStores = document.querySelector(".hero .stores");
+  var ua = navigator.userAgent;
+  var barUrl = storeUrl(/iPhone|iPod/.test(ua) ? "appStore" : /Android/.test(ua) ? "play" : "");
+  var band = document.querySelector(".band");
+  if (bar && heroStores && band && barUrl && "IntersectionObserver" in window) {
+    bar.querySelector("a").href = barUrl;
+    var onScreen = [heroStores];
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        onScreen = onScreen.filter(function (el) { return el !== e.target; });
+        if (e.isIntersecting) onScreen.push(e.target);
+      });
+      bar.hidden = onScreen.length > 0;
+    });
+    watch.observe(heroStores);
+    watch.observe(band);
+  }
+
   /* mobile nav */
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("site-nav");
